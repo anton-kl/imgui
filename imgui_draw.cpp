@@ -6008,6 +6008,24 @@ begin:
 // Render an arrow aimed to be aligned with text (p_min is a position in the same space text would be positioned). To e.g. denote expanded/collapsed state
 void ImGui::RenderArrow(ImDrawList* draw_list, ImVec2 pos, ImU32 col, ImGuiDir dir, float scale)
 {
+    #ifdef ZAP_USE_NEW_IMGUI_ICONS
+
+    pos.x += draw_list->_Data->FontSize * 0.09f;
+
+    switch (dir)
+    {
+    case ImGuiDir_Up: draw_list->AddText(pos, col, ICON_MDI_CHEVRON_UP); break;
+    case ImGuiDir_Down: draw_list->AddText(pos, col, ICON_MDI_CHEVRON_DOWN); break;
+    case ImGuiDir_Left: draw_list->AddText(pos, col, ICON_MDI_CHEVRON_LEFT); break;
+    case ImGuiDir_Right: draw_list->AddText(pos, col, ICON_MDI_CHEVRON_RIGHT); break;
+    case ImGuiDir_None:
+    case ImGuiDir_COUNT:
+        IM_ASSERT(0);
+        break;
+    }
+
+    #else
+
     const float h = draw_list->_Data->FontSize * 1.00f;
     float r = h * 0.40f * scale;
     ImVec2 center = pos + ImVec2(h * 0.50f, h * 0.50f * scale);
@@ -6035,13 +6053,25 @@ void ImGui::RenderArrow(ImDrawList* draw_list, ImVec2 pos, ImU32 col, ImGuiDir d
         break;
     }
     draw_list->AddTriangleFilled(center + a, center + b, center + c, col);
+
+    #endif // ZAP_USE_NEW_IMGUI_ICONS
 }
 
 void ImGui::RenderBullet(ImDrawList* draw_list, ImVec2 pos, ImU32 col)
 {
+    #ifdef ZAP_USE_NEW_IMGUI_ICONS
+
+    pos.x += draw_list->_Data->FontSize * 0.09f;
+    float offset = draw_list->_Data->FontSize * 0.5f;
+    draw_list->AddText(pos - ImVec2(offset, offset), col, ICON_MDI_CIRCLE_SMALL);
+
+    #else
+
     // FIXME-OPT: This should be baked in font now that it's easier.
     float font_size = draw_list->_Data->FontSize;
     draw_list->AddCircleFilled(pos, font_size * 0.20f, col, (font_size < 22) ? 8 : (font_size < 40) ? 12 : 0); // Hardcode optimal/nice tessellation threshold
+
+    #endif // ZAP_USE_NEW_IMGUI_ICONS
 }
 
 void ImGui::RenderCheckMark(ImDrawList* draw_list, ImVec2 pos, ImU32 col, float sz)
@@ -6076,8 +6106,16 @@ void ImGui::RenderArrowPointingAt(ImDrawList* draw_list, ImVec2 pos, ImVec2 half
 // and because the saved space means that the left-most tab label can stay at exactly the same position as the label of a loose window.
 void ImGui::RenderArrowDockMenu(ImDrawList* draw_list, ImVec2 p_min, float sz, ImU32 col)
 {
+    #ifdef ZAP_USE_NEW_IMGUI_ICONS
+
+    draw_list->AddText(p_min, col, ICON_MDI_MENU_DOWN);
+
+    #else
+
     draw_list->AddRectFilled(p_min + ImVec2(sz * 0.20f, sz * 0.15f), p_min + ImVec2(sz * 0.80f, sz * 0.30f), col);
     RenderArrowPointingAt(draw_list, p_min + ImVec2(sz * 0.50f, sz * 0.85f), ImVec2(sz * 0.30f, sz * 0.40f), ImGuiDir_Down, col);
+
+    #endif // ZAP_USE_NEW_IMGUI_ICONS
 }
 
 static inline float ImAcos01(float x)

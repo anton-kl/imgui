@@ -46,6 +46,9 @@ Index of this file:
 #pragma once
 #ifndef IMGUI_DISABLE
 
+#include "../../engine/FontIcons.hpp"
+#define ZAP_USE_NEW_IMGUI_ICONS
+
 //-----------------------------------------------------------------------------
 // [SECTION] Header mess
 //-----------------------------------------------------------------------------
